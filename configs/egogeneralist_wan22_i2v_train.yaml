@@ -1,0 +1,265 @@
+experiment_name: egogeneralist_wan22_i2v
+environment_variables:
+  TOKENIZERS_PARALLELISM: 'false'
+trainer_name: Trainer
+trainer_config:
+  num_epochs: 1
+  gradient_accumulation_steps: 1
+  max_grad_norm: 1.0
+  logger_type: tensorboard
+  num_validation_batches: 10
+  validation_seed: 42
+  validation_every_n_samples: 2000
+  sample_interval_reference_global_batch_size: 8
+dataset:
+  name: EgoDexOnlineActionVideoDataset
+  params:
+    root: data/egodex/train
+    split_names_root: null
+    sampling_strategy: episode_cycle
+    sampling_seed: 42
+    temporal_bins: 10
+    modalities:
+    - rgb
+    - posegrid
+    - ego_view
+    - action
+    action_joint_preset: egodex_upper_body_hands
+    action_include_rotation: true
+    action_position_scale: 1.0
+    min_joint_confidence: 0.0
+    filter_transform_jumps: true
+    max_camera_translation_step_m: 0.03
+    max_camera_rotation_step_deg: 5.0
+    max_joint_translation_step_m: 0.2
+    transform_jump_local_outlier_ratio: 5.0
+    transform_jump_min_joint_count: 2
+    posegrid_view_extent: 0.95
+    posegrid_render_center:
+    - 0.0
+    - 0.3
+    - 0.17
+    posegrid_render_at_source_resolution: true
+    posegrid_draw_camera_frustum: true
+    posegrid_panel_separator_thickness: 2
+    posegrid_return_geometry_masks: true
+    ego_view_line_thickness: 2
+    ego_view_joint_radius: 3.5
+    ego_view_anchor_radius: 3
+    height: 464
+    width: 832
+    num_frames: 41
+    frame_stride: 1
+    sample_mode: random
+val_dataset:
+  name: EgoDexOnlineActionVideoDataset
+  params:
+    root: data/egodex/val
+    split_names_root: null
+    modalities:
+    - rgb
+    - posegrid
+    - ego_view
+    - action
+    action_joint_preset: egodex_upper_body_hands
+    action_include_rotation: true
+    action_position_scale: 1.0
+    min_joint_confidence: 0.0
+    filter_transform_jumps: true
+    max_camera_translation_step_m: 0.03
+    max_camera_rotation_step_deg: 5.0
+    max_joint_translation_step_m: 0.2
+    transform_jump_local_outlier_ratio: 5.0
+    transform_jump_min_joint_count: 2
+    posegrid_view_extent: 0.95
+    posegrid_render_center:
+    - 0.0
+    - 0.3
+    - 0.17
+    posegrid_render_at_source_resolution: true
+    posegrid_draw_camera_frustum: true
+    posegrid_panel_separator_thickness: 2
+    posegrid_return_geometry_masks: true
+    ego_view_line_thickness: 2
+    ego_view_joint_radius: 3.5
+    ego_view_anchor_radius: 3
+    height: 464
+    width: 832
+    num_frames: 41
+    frame_stride: 1
+    sample_mode: head
+    resample_invalid_episodes: true
+    max_episode_resample_attempts: 64
+dataloader:
+  batch_size: 1
+  shuffle: false
+  drop_last: true
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 1
+  multiprocessing_context: spawn
+val_dataloader:
+  batch_size: 1
+  shuffle: false
+  drop_last: false
+  num_workers: 2
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 1
+  multiprocessing_context: spawn
+model:
+  name: EgoGeneralist
+  params:
+    wan22_i2v_model_dir: models/Wan-AI/Wan2.2-I2V-A14B
+    wan22_expert_boundary: 900.0
+    wan22_expert_storage: cpu_swap
+    model_paths: '["models/Wan-AI/Wan2.2-I2V-A14B/models_t5_umt5-xxl-enc-bf16.pth","models/Wan-AI/Wan2.2-I2V-A14B/Wan2.1_VAE.pth"]'
+    modalities:
+    - rgb
+    - action_video
+    training_task_catalog: configs/tasks/egogeneralist_i2v_tasks.yaml
+    task_text_dropout:
+      wm: 0.0
+    task_sampling_strategy: broadcast_random
+    posegrid_geometry_loss_weight: 2.0
+    lora_base_model: dit
+    lora_rank: 32
+    lora_adapter_target_modules:
+      rgb:
+      - self_attn.q
+      - self_attn.k
+      - self_attn.v
+      - self_attn.o
+      posegrid:
+      - self_attn.q
+      - self_attn.k
+      - self_attn.v
+      - self_attn.o
+      shared_ffn:
+      - ffn.0
+      - ffn.2
+    resume_from_checkpoint: null
+    skeleton_action_decoder_modalities:
+    - posegrid
+    skeleton_action_decoder_checkpoint: models/egogeneralist/posegrid_decoder.safetensors
+    skeleton_action_decoder_gt_key: action
+    skeleton_action_decoder_params:
+      model_paths: '["models/Wan-AI/Wan2.2-I2V-A14B/Wan2.1_VAE.pth"]'
+      skeleton_key: posegrid
+      action_key: action
+      camera_key: camera_pose
+      num_joints: 68
+      joint_feature_dim: 9
+      camera_feature_dim: 9
+      num_frames: 41
+      latent_channels: 16
+      hidden_dim: 384
+      num_spatial_layers: 3
+      num_temporal_layers: 4
+      pooled_height: 12
+      pooled_width: 16
+      dropout: 0.0
+      torch_dtype: bfloat16
+      tiled: false
+      mask_reconstruction_loss: true
+      position_loss_weight: 1.0
+      rotation_loss_weight: 0.3
+      velocity_loss_weight: 0.5
+      hand_joint_weight: 5.0
+      fingertip_joint_weight: 10.0
+optimizer:
+  name: AdamW
+  params:
+    lr: 1e-4
+    weight_decay: 0.01
+scheduler:
+  name: CosineAnnealingLR
+  params:
+    eta_min: 1e-6
+callbacks:
+- name: ModelCheckpointCallback
+  params:
+    output_path: outputs/egogeneralist_i2v
+    remove_prefix_in_ckpt: pipe.dit.
+    every_n_epochs: 1
+    every_n_samples: 2000
+- name: InferencePreviewCallback
+  params:
+    subdir: preview_idm
+    every_n_epochs: 1
+    every_n_samples: 2000
+    num_inference_steps: 40
+    inference_solver: unipc
+    task_name: idm
+    evaluate_all_conditions: false
+    cfg_scale: 1.0
+    denoising_strength: 1.0
+    sigma_shift: 5.0
+    tiled: true
+    tile_size:
+    - 30
+    - 52
+    tile_stride:
+    - 15
+    - 26
+    fps: 16
+    seed: 1
+    num_preview_samples: 2
+    resample_each_epoch: true
+    log_to_tensorboard: true
+- name: InferencePreviewCallback
+  params:
+    subdir: preview_wm
+    every_n_epochs: 1
+    every_n_samples: 2000
+    num_inference_steps: 40
+    inference_solver: unipc
+    task_name: wm
+    evaluate_all_conditions: false
+    cfg_scale:
+    - 3.5
+    - 3.5
+    denoising_strength: 1.0
+    sigma_shift: 5.0
+    tiled: true
+    tile_size:
+    - 30
+    - 52
+    tile_stride:
+    - 15
+    - 26
+    fps: 16
+    seed: 1
+    num_preview_samples: 2
+    resample_each_epoch: true
+    log_to_tensorboard: true
+- name: InferencePreviewCallback
+  params:
+    subdir: preview_wam
+    every_n_epochs: 1
+    every_n_samples: 2000
+    num_inference_steps: 40
+    inference_solver: unipc
+    task_name: wam
+    evaluate_all_conditions: false
+    cfg_scale:
+    - 3.5
+    - 3.5
+    denoising_strength: 1.0
+    sigma_shift: 5.0
+    tiled: true
+    tile_size:
+    - 30
+    - 52
+    tile_stride:
+    - 15
+    - 26
+    fps: 16
+    seed: 1
+    num_preview_samples: 2
+    resample_each_epoch: true
+    log_to_tensorboard: true
+- name: TensorboardLoggingCallback
+  params:
+    logging_dir: outputs/egogeneralist_i2v

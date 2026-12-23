@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="119" height="30" viewBox="0 0 119 30">
+  <title>ModelScope · Model weights</title>
+  <rect x=".5" y=".5" width="118" height="29" rx="14.5" fill="#fff" stroke="#BDB3FC"/>
+  <g transform="translate(10 9) scale(0.54)" fill="#624AFF"><path d='M0 8.67617H4.76897V13.3276H0V8.67617Z' fill='#624AFF'/><path d='M18.4305 13.3248H23.1995V17.9762H18.4305V13.3248Z' fill='#624AFF'/><path d='M32.739 17.9762H27.97V22.0002H36.8646V13.3248H32.739V17.9762Z' fill='#624AFF'/><path d='M23.2002 8.67617H27.9692V13.3276H23.2002V8.67617Z' fill='#36CFD1'/><path d='M0 4.02362H4.76897V8.67504H0V4.02362Z' fill='#36CFD1'/><path d='M36.8649 8.67617H41.6339V13.3276H36.8649V8.67617Z' fill='#624AFF'/><path d='M36.8649 4.02362H41.6339V8.67504H36.8649V4.02362Z' fill='#36CFD1'/><path d='M27.97 0V4.02398H32.739V8.6754H36.8646V0H27.97Z' fill='#624AFF'/><path d='M13.6647 8.67617H18.4336V13.3276H13.6647V8.67617Z' fill='#36CFD1'/><path d='M8.89542 4.02398H13.6644V0H4.76974V8.6754H8.89542L8.89542 4.02398Z' fill='#624AFF'/><path d='M8.89542 13.3248H4.76974V22.0002H13.6644V17.9762H8.89542L8.89542 13.3248Z' fill='#624AFF'/></g>
+  <text x="38" y="19.4" font-family="Arial, Liberation Sans, sans-serif" font-size="12.5" font-weight="600" fill="#606878">ModelScope</text>
+</svg>

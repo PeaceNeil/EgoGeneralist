@@ -1,0 +1,43 @@
+tasks:
+- name: idm
+  full_conditions:
+  - rgb
+  targets:
+  - action_video
+  text: false
+  first_frame_masks:
+  - action_video
+  video_sources:
+    action_video: posegrid
+  adapter_overrides:
+    action_video: posegrid
+  cfg_scale: 1.0
+- name: wm
+  full_conditions:
+  - action_video
+  targets:
+  - rgb
+  text: true
+  first_frame_masks:
+  - rgb
+  video_sources:
+    action_video: ego_view
+  cfg_scale:
+  - 3.5
+  - 3.5
+- name: wam
+  full_conditions: []
+  targets:
+  - rgb
+  - action_video
+  text: true
+  first_frame_masks:
+  - rgb
+  - action_video
+  video_sources:
+    action_video: posegrid
+  adapter_overrides:
+    action_video: posegrid
+  cfg_scale:
+  - 3.5
+  - 3.5

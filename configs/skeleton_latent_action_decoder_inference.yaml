@@ -1,0 +1,68 @@
+checkpoint: models/egogeneralist/posegrid_decoder.safetensors
+output_dir: results/skeleton_latent_action_decoder_inference
+decoder_input_representation: posegrid
+egodex_raw_root: data/egodex/test
+split_names_root: null
+sample_name: null
+input_video: null
+model:
+  model_paths: '["models/Wan-AI/Wan2.2-I2V-A14B/Wan2.1_VAE.pth"]'
+  skeleton_key: action_video
+  input_representation: posegrid
+  action_key: action
+  camera_key: camera_pose
+  joint_preset: egodex_upper_body_hands
+  num_joints: 68
+  joint_feature_dim: 9
+  camera_feature_dim: 9
+  num_frames: 41
+  latent_channels: 16
+  hidden_dim: 384
+  num_spatial_layers: 3
+  num_temporal_layers: 4
+  pooled_height: 12
+  pooled_width: 16
+  dropout: 0.0
+  torch_dtype: bfloat16
+  tiled: false
+  mask_reconstruction_loss: true
+  position_loss_weight: 1.0
+  rotation_loss_weight: 0.3
+  velocity_loss_weight: 0.5
+  camera_loss_weight: 1.0
+  camera_position_loss_weight: 1.0
+  camera_rotation_loss_weight: 0.3
+  camera_velocity_loss_weight: 0.5
+  hand_joint_weight: 5.0
+  fingertip_joint_weight: 10.0
+video:
+  height: 464
+  width: 832
+  num_frames: 41
+  frame_stride: 1
+  start_frame: 0
+action:
+  joint_preset: egodex_upper_body_hands
+  include_rotation: true
+  position_scale: 1.0
+  min_joint_confidence: 0.0
+  posegrid_view_extent: 0.95
+  posegrid_render_center:
+  - 0.0
+  - 0.3
+  - 0.17
+  posegrid_draw_camera_frustum: true
+  posegrid_panel_separator_thickness: 2
+  ego_view_render_anchors: true
+  ego_view_line_thickness: 2
+  ego_view_joint_radius: 3.5
+  ego_view_anchor_radius: 3
+  ego_view_max_fragment_pixels: 4.0
+save_latents: true
+save_action_npz: true
+render_video: true
+fps: 15
+canvas_size: 384
+view_extent: 0.95
+canonical_view_extent: 1.5
+device: cuda

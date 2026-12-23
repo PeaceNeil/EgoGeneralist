@@ -1,0 +1,104 @@
+experiment_name: egogeneralist_wan22_i2v_inference
+sequence_parallel_size: 8
+modalities:
+- rgb
+- action_video
+task_catalog: configs/tasks/egogeneralist_i2v_tasks.yaml
+task_name: wam
+egodex_raw_root: data/egodex/test
+split_names_root: null
+sample_name: null
+start_frame: 0
+frame_stride: 1
+prompt: Pick up the big blue block from the table with the right hand and place it
+  on the gray bowl.
+height: 464
+width: 832
+num_frames: 41
+num_inference_steps: 40
+inference_solver: unipc
+cfg_scale:
+- 3.5
+- 3.5
+denoising_strength: 1.0
+sigma_shift: 5.0
+tiled: true
+tile_size:
+- 30
+- 52
+tile_stride:
+- 15
+- 26
+fps: 16
+seed: 1
+output_path: null
+action_joint_preset: egodex_upper_body_hands
+action_include_rotation: true
+action_position_scale: 1.0
+min_joint_confidence: 0.0
+posegrid_view_extent: 0.95
+posegrid_render_center:
+- 0.0
+- 0.3
+- 0.17
+posegrid_draw_camera_frustum: true
+posegrid_panel_separator_thickness: 2
+ego_view_line_thickness: 2
+ego_view_joint_radius: 3.5
+ego_view_anchor_radius: 3
+model:
+  name: EgoGeneralist
+  params:
+    wan22_i2v_model_dir: models/Wan-AI/Wan2.2-I2V-A14B
+    wan22_expert_boundary: 900.0
+    wan22_expert_storage: cpu_swap
+    model_paths: '["models/Wan-AI/Wan2.2-I2V-A14B/models_t5_umt5-xxl-enc-bf16.pth","models/Wan-AI/Wan2.2-I2V-A14B/Wan2.1_VAE.pth"]'
+    modalities:
+    - rgb
+    - action_video
+    allow_task_text_override: true
+    lora_base_model: dit
+    lora_rank: 32
+    lora_adapter_target_modules:
+      rgb:
+      - self_attn.q
+      - self_attn.k
+      - self_attn.v
+      - self_attn.o
+      posegrid:
+      - self_attn.q
+      - self_attn.k
+      - self_attn.v
+      - self_attn.o
+      shared_ffn:
+      - ffn.0
+      - ffn.2
+    resume_from_checkpoint: null
+    skeleton_action_decoder_modalities:
+    - posegrid
+    skeleton_action_decoder_checkpoint: models/egogeneralist/posegrid_decoder.safetensors
+    skeleton_action_decoder_gt_key: action
+    skeleton_action_decoder_params:
+      model_paths: '["models/Wan-AI/Wan2.2-I2V-A14B/Wan2.1_VAE.pth"]'
+      skeleton_key: posegrid
+      action_key: action
+      camera_key: camera_pose
+      num_joints: 68
+      joint_feature_dim: 9
+      camera_feature_dim: 9
+      num_frames: 41
+      latent_channels: 16
+      hidden_dim: 384
+      num_spatial_layers: 3
+      num_temporal_layers: 4
+      pooled_height: 12
+      pooled_width: 16
+      dropout: 0.0
+      torch_dtype: bfloat16
+      tiled: false
+      mask_reconstruction_loss: true
+      position_loss_weight: 1.0
+      rotation_loss_weight: 0.3
+      velocity_loss_weight: 0.5
+      hand_joint_weight: 5.0
+      fingertip_joint_weight: 10.0
